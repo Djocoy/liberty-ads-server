@@ -58,33 +58,6 @@ function kieRequest(method, path, body = null) {
   });
 }
 
-// ─── Shopify ──────────────────────────────────────────────────────────────────
-
-async function fetchShopifyProduct(productUrl) {
-  const url = new URL(productUrl);
-  const parts = url.pathname.replace(/\/$/, "").split("/");
-  const idx = parts.lastIndexOf("products");
-  if (idx === -1) throw new Error("URL Shopify invalide (pas de /products/)");
-
-  let handle = parts[idx + 1];
-  if (!handle) throw new Error("Handle produit manquant dans l'URL");
-  handle = handle.replace(/\.json$/, "");
-
-  const jsonUrl = `${url.protocol}//${url.hostname}/products/${handle}.json`;
-  const res = await httpRequest("GET", jsonUrl);
-
-  if (res.status !== 200) {
-    throw new Error(`Shopify ${res.status} pour ${jsonUrl}`);
-  }
-  if (!res.body?.product) throw new Error("Réponse Shopify invalide");
-  const product = res.body.product;
-  product._firstImageUrl =
-    product.images?.[0]?.src ||
-    product.variants?.[0]?.featured_image?.src ||
-    null;
-  return product;
-}
-
 function stripHtml(html) {
   return (html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -125,10 +98,9 @@ const ANGLE_BUILDERS = {
 
 function buildPrompt(product, angle) {
   const ctx = {
-    title: product.title || "this product",
+    title: product.name || "this product",
     vendor: product.vendor || "",
-    desc: stripHtml(product.body_html).slice(0, 120),
-    type: product.product_type || "",
+    desc: stripHtml(product.description).slice(0, 120),
   };
 
   const builder = ANGLE_BUILDERS[angle];
@@ -147,6 +119,7 @@ async function createTask(prompt) {
   });
 
   if (res.body?.code !== 200) {
+    console.error("[kie.ai createTask error]", JSON.stringify(res.body, null, 2));
     throw new Error(`createTask: ${res.body?.msg || res.status}`);
   }
 
@@ -209,10 +182,10 @@ app.get("/health", (_req, res) => {
 });
 
 app.post("/generate", async (req, res) => {
-  const { product_url, angles } = req.body;
+  const { product, angles } = req.body;
 
-  if (!product_url) {
-    return res.status(400).json({ error: "product_url requis" });
+  if (!product?.name) {
+    return res.status(400).json({ error: "product.name requis" });
   }
   if (!Array.isArray(angles) || angles.length === 0) {
     return res.status(400).json({ error: "angles doit être un tableau non vide" });
@@ -225,13 +198,6 @@ app.post("/generate", async (req, res) => {
       error: `Angles invalides: ${invalid.join(", ")}`,
       valid: validAngles,
     });
-  }
-
-  let product;
-  try {
-    product = await fetchShopifyProduct(product_url);
-  } catch (err) {
-    return res.status(400).json({ error: `Shopify: ${err.message}` });
   }
 
   const settled = await Promise.allSettled(
@@ -251,9 +217,8 @@ app.post("/generate", async (req, res) => {
 
   res.json({
     product: {
-      title: product.title,
-      handle: product.handle,
-      image: product._firstImageUrl,
+      name: product.name,
+      image: product.images?.[0] ?? null,
     },
     results,
     ...(errors.length ? { errors } : {}),
