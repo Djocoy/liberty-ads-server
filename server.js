@@ -138,13 +138,10 @@ function buildPrompt(product, angle) {
 
 // ─── kie.ai helpers ───────────────────────────────────────────────────────────
 
-async function createTask(prompt, productImageUrl = null) {
-  const input = { prompt };
-  if (productImageUrl) input.input_urls = [productImageUrl];
-
+async function createTask(prompt) {
   const res = await kieRequest("POST", "/api/v1/jobs/createTask", {
     model: "gpt-image-2-text-to-image",
-    input,
+    input: { prompt },
     aspect_ratio: "1:1",
     resolution: "1K",
   });
@@ -200,7 +197,7 @@ async function pollUntilDone(taskId) {
 
 async function generateImage(product, angle) {
   const prompt = buildPrompt(product, angle);
-  const taskId = await createTask(prompt, product._firstImageUrl);
+  const taskId = await createTask(prompt);
   const imageUrl = await pollUntilDone(taskId);
   return { angle, prompt, imageUrl };
 }
