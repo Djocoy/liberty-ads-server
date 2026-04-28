@@ -96,6 +96,14 @@ const ANGLE_BUILDERS = {
     `Cinematic storytelling photo: a person's transformation journey thanks to "${title}" — ${desc ? desc.slice(0, 80) : "life-changing moment"}, golden hour light, emotional Meta ad visual`,
 };
 
+function normalizeAngle(angle) {
+  return angle
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, "_");
+}
+
 function buildPrompt(product, angle) {
   const ctx = {
     title: product.name || "this product",
@@ -103,7 +111,7 @@ function buildPrompt(product, angle) {
     desc: stripHtml(product.description).slice(0, 120),
   };
 
-  const builder = ANGLE_BUILDERS[angle];
+  const builder = ANGLE_BUILDERS[normalizeAngle(angle)];
   if (!builder) throw new Error(`Angle inconnu: ${angle}`);
   return builder(ctx);
 }
@@ -192,7 +200,7 @@ app.post("/generate", async (req, res) => {
   }
 
   const validAngles = Object.keys(ANGLE_BUILDERS);
-  const invalid = angles.filter((a) => !validAngles.includes(a));
+  const invalid = angles.filter((a) => !validAngles.includes(normalizeAngle(a)));
   if (invalid.length) {
     return res.status(400).json({
       error: `Angles invalides: ${invalid.join(", ")}`,
