@@ -1,0 +1,44 @@
+{
+  "prompts": [
+    {
+      "angle": "douleur",
+      "prompt": "A frustrated French person sitting at their desk, overwhelmed by bills and financial stress, dark moody lighting, realistic photo style, Meta ad visual, 1:1 format, text overlay space at bottom"
+    },
+    {
+      "angle": "preuve_sociale",
+      "prompt": "A happy smiling French couple celebrating financial success, holding a champagne glass, modern apartment background, bright warm lighting, realistic photo style, Meta ad visual, authentic lifestyle photo"
+    },
+    {
+      "angle": "curiosite",
+      "prompt": "A mysterious glowing envelope with a question mark, surrounded by floating euros and dollar signs, dark background with neon glow effect, curiosity-inducing visual, Meta ad style, 1:1 format"
+    },
+    {
+      "angle": "urgence",
+      "prompt": "A bold red countdown timer with flames, urgent red and orange color palette, clock ticking down, last chance visual concept, high contrast Meta ad style, French urgency marketing visual"
+    },
+    {
+      "angle": "benefice",
+      "prompt": "A confident French entrepreneur smiling, working on laptop from a sunny beach cafe terrace, freedom and success lifestyle, vibrant colors, aspirational Meta ad visual, bright natural lighting"
+    },
+    {
+      "angle": "peur",
+      "prompt": "A worried person looking at an empty wallet next to expensive bills, dark shadow creeping in from the edges, fear and anxiety visual metaphor, dramatic lighting, realistic Meta ad style"
+    },
+    {
+      "angle": "identitaire",
+      "prompt": "A proud modern French professional in stylish casual wear, confident posture, urban background, identity and belonging visual, premium lifestyle feel, Meta ad visual, clean composition"
+    },
+    {
+      "angle": "comparaison",
+      "prompt": "A split screen visual: left side shows a stressed person in a grey cubicle, right side shows a liberated smiling person working freely outdoors, before and after contrast, Meta ad style"
+    },
+    {
+      "angle": "educatif",
+      "prompt": "An infographic-style illustration showing 3 simple steps with checkmarks and icons, clean flat design, blue and white color scheme, educational Meta ad visual, minimalist modern style"
+    },
+    {
+      "angle": "story",
+      "prompt": "A cinematic storytelling photo of a young French person looking at a city horizon at sunset, journey and transformation mood, warm golden hour lighting, narrative Meta ad visual, emotional atmosphere"
+    }
+  ]
+}
